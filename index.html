@@ -395,7 +395,7 @@ table.pricing td.num{color:var(--accent);white-space:nowrap}
 
 <div class="titlebar">
   <span>A&amp;C_DIGITAL</span>
-  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" title="Activar sonido de teclado">♪<span class="sr-only"> Sonido de teclado</span></button>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" title="Activar ambiente Matrix">♪<span class="sr-only"> Ambiente sonoro Matrix</span></button>
   <span class="titlebar-dots" aria-hidden="true"><span></span><span></span><span></span></span>
 </div>
 
@@ -764,24 +764,226 @@ function playTick(){
   osc.stop(t + 0.05);
 }
 
+/* Ambiente Matrix: colchon sonoro generativo. Suena todo el tiempo mientras
+   el sonido este activo y no se repite: drone grave desafinado, wash de
+   estatica tipo servidores/lluvia y "lluvia de codigo" en blips aleatorios. */
+var matrixAmbient = (function(){
+  var SCALE = [0, 2, 3, 5, 7, 8, 10]; // menor natural -> frio, digital
+  var ROOT = 27.5;                    // La0
+  var running = false;
+  var pendingStart = false;
+  var ctx = null;
+  var master = null;
+  var voices = [];
+  var lfos = [];
+  var rainTimer = null;
+  var pulseTimer = null;
+
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+  function pick(arr){ return arr[(Math.random() * arr.length) | 0]; }
+  function freqAt(deg, oct){
+    var i = ((deg % SCALE.length) + SCALE.length) % SCALE.length;
+    return ROOT * Math.pow(2, (SCALE[i] + 12 * oct) / 12);
+  }
+  function panner(){
+    if (ctx.createStereoPanner){
+      var p = ctx.createStereoPanner();
+      p.pan.value = rnd(-0.85, 0.85);
+      return p;
+    }
+    return ctx.createGain();
+  }
+  function makeNoise(){
+    var len = Math.floor(ctx.sampleRate * 2);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    return src;
+  }
+
+  function rain(){
+    if (!running) return;
+    var t = ctx.currentTime;
+    var run = Math.random() < 0.22 ? (2 + (Math.random() * 3 | 0)) : 1; // cascadas
+    var deg = (Math.random() * 7) | 0;
+    var oct = pick([3, 4, 4, 5]);
+    for (var k = 0; k < run; k++){
+      var st = t + k * rnd(0.06, 0.14);
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      var p = panner();
+      osc.type = pick(['sine', 'triangle']);
+      osc.frequency.value = freqAt(deg - k, oct);
+      var peak = rnd(0.010, 0.030);
+      g.gain.setValueAtTime(0.0001, st);
+      g.gain.exponentialRampToValueAtTime(peak, st + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, st + rnd(0.12, 0.5));
+      osc.connect(g).connect(p).connect(master);
+      osc.start(st);
+      osc.stop(st + 0.7);
+    }
+    rainTimer = setTimeout(rain, rnd(240, 1500));
+  }
+
+  function pulse(){
+    if (!running) return;
+    var t = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freqAt(0, 1) * (Math.random() < 0.5 ? 1 : 0.5);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(rnd(0.03, 0.055), t + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + rnd(1.2, 2.4));
+    osc.connect(g).connect(master);
+    osc.start(t);
+    osc.stop(t + 2.6);
+    pulseTimer = setTimeout(pulse, rnd(5000, 13000));
+  }
+
+  function boot(){
+    if (running || !pendingStart) return;
+    running = true;
+    pendingStart = false;
+    var t = ctx.currentTime;
+
+    master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, t);
+    master.gain.exponentialRampToValueAtTime(0.9, t + 5); // fade-in largo
+    master.connect(ctx.destination);
+
+    // Drone: sierras desafinadas -> lowpass con LFO lento
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 320;
+    lp.Q.value = 6;
+    var lpLfo = ctx.createOscillator();
+    var lpAmt = ctx.createGain();
+    lpLfo.frequency.value = 1 / 19;
+    lpAmt.gain.value = 170;
+    lpLfo.connect(lpAmt).connect(lp.frequency);
+    lpLfo.start(t);
+    lfos.push(lpLfo);
+
+    var droneGain = ctx.createGain();
+    droneGain.gain.value = 0.05;
+    lp.connect(droneGain).connect(master);
+
+    [1, 1.5, 2].forEach(function(mult, idx){
+      var o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = freqAt(0, 1) * mult;
+      o.detune.value = rnd(-8, 8);
+      var dLfo = ctx.createOscillator();
+      var dAmt = ctx.createGain();
+      dLfo.frequency.value = rnd(0.03, 0.09);
+      dAmt.gain.value = rnd(3, 9);
+      dLfo.connect(dAmt).connect(o.detune);
+      dLfo.start(t);
+      var og = ctx.createGain();
+      og.gain.value = idx === 0 ? 1 : (idx === 1 ? 0.4 : 0.22);
+      o.connect(og).connect(lp);
+      o.start(t);
+      voices.push(o);
+      lfos.push(dLfo);
+    });
+
+    // Wash de estatica (servidores / lluvia digital)
+    var noise = makeNoise();
+    var bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1400;
+    bp.Q.value = 0.7;
+    var nGain = ctx.createGain();
+    nGain.gain.value = 0.012;
+    var nLfo = ctx.createOscillator();
+    var nAmt = ctx.createGain();
+    nLfo.frequency.value = 1 / 11;
+    nAmt.gain.value = 0.006;
+    nLfo.connect(nAmt).connect(nGain.gain);
+    nLfo.start(t);
+    noise.connect(bp).connect(nGain).connect(master);
+    noise.start(t);
+    voices.push(noise);
+    lfos.push(nLfo);
+
+    rainTimer = setTimeout(rain, 600);
+    pulseTimer = setTimeout(pulse, 3000);
+  }
+
+  function start(context){
+    if (running || !context) return;
+    ctx = context;
+    pendingStart = true;
+    if (ctx.resume) { try { ctx.resume(); } catch(e){} }
+    if (ctx.state === 'running'){ boot(); return; }
+    var tries = 0;
+    var iv = setInterval(function(){
+      if (!pendingStart || running){ clearInterval(iv); return; }
+      if (ctx.state === 'running'){ clearInterval(iv); boot(); }
+      else if (++tries > 40){ clearInterval(iv); pendingStart = false; }
+    }, 100);
+  }
+
+  function stop(){
+    pendingStart = false;
+    if (!running) return;
+    running = false;
+    clearTimeout(rainTimer);
+    clearTimeout(pulseTimer);
+    var t = ctx.currentTime;
+    if (master){
+      try{
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
+        master.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+      }catch(e){}
+    }
+    var deadVoices = voices.slice();
+    var deadLfos = lfos.slice();
+    var deadMaster = master;
+    voices = [];
+    lfos = [];
+    master = null;
+    setTimeout(function(){
+      deadVoices.forEach(function(n){ try{ n.stop(); }catch(e){} });
+      deadLfos.forEach(function(n){ try{ n.stop(); }catch(e){} });
+      if (deadMaster){ try{ deadMaster.disconnect(); }catch(e){} }
+    }, 1700);
+  }
+
+  return { start: start, stop: stop, isRunning: function(){ return running || pendingStart; } };
+})();
+
 (function(){
   var btn = document.getElementById('soundToggle');
   if (!btn) return;
   function apply(on){
     soundEnabled = on;
     btn.setAttribute('aria-pressed', String(on));
-    btn.title = on ? 'Desactivar sonido de teclado' : 'Activar sonido de teclado';
+    btn.title = on ? 'Silenciar ambiente' : 'Activar ambiente Matrix';
+    if (on){
+      var ctx = ensureAudio();
+      if (ctx) matrixAmbient.start(ctx);
+    } else {
+      matrixAmbient.stop();
+    }
   }
   try{
     if (localStorage.getItem('ac_digital_sound') === '1') apply(true);
   } catch(e){}
   btn.addEventListener('click', function(){
     apply(!soundEnabled);
-    if (soundEnabled) ensureAudio();
     try{ localStorage.setItem('ac_digital_sound', soundEnabled ? '1' : '0'); } catch(e){}
   });
   function unlockOnce(){
-    if (soundEnabled) ensureAudio();
+    if (soundEnabled){
+      var ctx = ensureAudio();
+      if (ctx && !matrixAmbient.isRunning()) matrixAmbient.start(ctx);
+    }
     document.removeEventListener('pointerdown', unlockOnce);
     document.removeEventListener('keydown', unlockOnce);
   }
