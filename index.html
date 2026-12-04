@@ -312,12 +312,19 @@ footer{
   .founder{padding:1.25rem 1rem}
 }
 
-/* ── reveal Matrix (servicios/casos/proceso/contacto/precios) ── */
+/* ── lluvia Matrix decorativa (auditoría/servicios/casos/proceso/contacto) ── */
 .matrix-trigger{padding:1.25rem 0}
 .matrix-stage{position:relative}
 .matrix-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .4s;pointer-events:none;z-index:2}
 .matrix-canvas.show{opacity:1}
 
+/* ── AUDITORÍA ── */
+.audit-lead{font-size:1.25rem;color:var(--accent);margin:0 0 1.25rem;max-width:40ch;text-wrap:balance}
+.audit-list{list-style:none;counter-reset:a;margin:0 0 1.5rem;padding:0;display:grid;gap:1px;background:var(--border);border:1px solid var(--border);max-width:760px}
+.audit-list li{counter-increment:a;background:var(--surface);padding:1rem 1.25rem 1rem 3.6rem;position:relative;color:var(--text)}
+.audit-list li::before{content:"0" counter(a);position:absolute;left:1.1rem;top:1rem;color:var(--accent-dim)}
+.audit-list b{color:var(--accent);font-weight:400}
+.audit-close{color:var(--info);margin:0 0 1.5rem}
 /* ── FAQ ── */
 .faq{border:1px solid var(--border);background:var(--border);display:grid;gap:1px;max-width:760px}
 .faq-item{background:var(--surface)}
@@ -329,54 +336,6 @@ footer{
 .faq-item summary:focus-visible{outline:2px solid var(--info);outline-offset:-2px}
 .faq-item p{margin:0;padding:0 1.25rem 1.1rem 3.4rem;color:var(--text);font-size:.92rem}
 @media (max-width:600px){.faq-item p{padding-left:1.25rem}}
-/* ── PRECIOS "desde" (siempre visibles) ── */
-.from-prices{list-style:none;margin:0 0 1.25rem;padding:0;border:1px solid var(--border);background:var(--surface);max-width:560px}
-.from-prices li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 1.1rem;border-bottom:1px solid var(--border);font-size:.9rem}
-.from-prices li:last-child{border-bottom:none}
-.from-prices b{color:var(--accent);font-weight:400;white-space:nowrap}
-.from-prices-note{font-size:.8rem;color:var(--text-dim);margin:0 0 .75rem}
-/* ── PRECIOS (gateado) ── */
-.pricing-gate{border:1px solid var(--border);background:var(--surface);padding:1.75rem;max-width:380px}
-.pricing-gate-label{display:block;font-size:.72rem;color:var(--text-dim);letter-spacing:.05em;margin-bottom:.4rem}
-.pricing-gate-input{
-  width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);
-  font-family:inherit;font-size:.95rem;padding:.6em .8em;margin-bottom:.9rem;
-}
-.pricing-gate-input:focus{outline:none;border-color:var(--accent)}
-.pricing-gate-error{color:#e88b6f;font-size:.8rem;margin-top:.75rem;display:none}
-.pricing-gate-error.show{display:block}
-#pricingContent{display:none}
-table.pricing{width:100%;border-collapse:collapse;margin-bottom:.5rem;font-size:.88rem}
-table.pricing th{
-  text-align:left;color:var(--text-dim);font-weight:400;font-size:.72rem;
-  letter-spacing:.05em;text-transform:uppercase;
-  border-bottom:1px solid var(--border);padding:0 .75rem .6rem 0;
-}
-table.pricing td{border-bottom:1px solid var(--border);padding:.85rem .75rem .85rem 0;vertical-align:top}
-table.pricing tr:last-child td{border-bottom:none}
-table.pricing td.item{color:var(--text)}
-table.pricing td.item small{display:block;color:var(--text-dim);font-size:.76rem;margin-top:.2rem}
-table.pricing td.num{color:var(--accent);white-space:nowrap}
-.pricing-wrap{overflow-x:auto;margin-bottom:2rem}
-.plans{display:grid;gap:1.25rem;margin-bottom:2rem}
-@media (min-width:860px){
-  .plans{grid-template-columns:repeat(3,1fr)}
-}
-.plan{border:1px solid var(--border);background:var(--surface);padding:1.5rem}
-.plan.plan-pro{border-color:var(--accent-dim)}
-.plan-name{color:var(--accent);font-size:.95rem;margin:0 0 .3rem}
-.plan-price{font-size:1.4rem;color:var(--text);margin:0 0 1rem}
-.plan-price small{font-size:.65rem;color:var(--text-dim);font-weight:400}
-.plan-list{list-style:none;margin:0;padding:0;font-size:.82rem;color:var(--text)}
-.plan-list li{padding:.3rem 0;border-bottom:1px solid var(--border)}
-.plan-list li:last-child{border-bottom:none}
-.plan-note{font-size:.72rem;color:var(--text-dim);margin-top:1rem}
-.custom-block{border:1px solid var(--border);background:var(--surface);padding:1.75rem;margin-bottom:1.5rem}
-.custom-block p{color:var(--text);margin:0 0 1rem}
-.custom-block p:last-child{margin-bottom:0}
-.custom-list{list-style:none;margin:0 0 1rem;padding:0;font-size:.85rem;color:var(--text-dim)}
-.custom-list li{padding:.25rem 0}
-.custom-list li::before{content:"— ";color:var(--accent)}
 </style>
 </head>
 <body>
@@ -446,6 +405,25 @@ table.pricing td.num{color:var(--accent);white-space:nowrap}
 <div class="matrix-stage" id="matrixStage1">
 <canvas class="matrix-canvas" id="matrixCanvas1" aria-hidden="true"></canvas>
 <div class="matrix-content">
+
+<section class="audit">
+  <p class="prompt"><b>C:\FEBO_DIGITAL&gt;</b> <span class="cmd">auditoria --punto-de-partida</span></p>
+  <p class="audit-lead">No vendemos paquetes. Resolvemos el problema concreto de cada negocio.</p>
+  <p class="section-intro">Cada operación pierde tiempo y dinero en lugares distintos. Por eso no trabajamos con un catálogo de productos ni con precios de lista: la solución sale de entender cómo se trabaja hoy, no de un menú armado de antemano.</p>
+  <p class="section-intro">Todo empieza con una auditoría de la operación:</p>
+  <ol class="audit-list">
+    <li><b>Relevamos</b> cómo se trabaja hoy: quién hace qué, con qué planillas, sistemas y mensajes.</li>
+    <li><b>Medimos</b> dónde se va el tiempo: las tareas más repetitivas, las que más horas consumen y las que más errores generan.</li>
+    <li><b>Priorizamos</b> qué conviene resolver primero, según el impacto real en el día a día y en los números del negocio.</li>
+    <li><b>Proponemos</b> una solución concreta, con alcance, plazos y costo definidos antes de empezar.</li>
+  </ol>
+  <p class="audit-close">El presupuesto llega después de entender el problema, nunca antes.</p>
+  <ul class="menu">
+    <li><a class="btn" href="https://wa.me/5493413622332?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20Febo_Digital%20y%20quiero%20coordinar%20una%20auditor%C3%ADa.">[1] COORDINAR AUDITORÍA</a></li>
+  </ul>
+</section>
+
+<hr class="rule">
 
 <section>
   <p class="prompt"><b>C:\FEBO_DIGITAL&gt;</b> <span class="cmd">servicios</span></p>
@@ -634,116 +612,6 @@ table.pricing td.num{color:var(--accent);white-space:nowrap}
     <div class="dino-over" id="dinoOver" hidden aria-hidden="true">GAME OVER — espacio para reintentar</div>
   </div>
 </section>
-
-<hr class="rule">
-
-<div class="matrix-stage" id="matrixStage2">
-<canvas class="matrix-canvas" id="matrixCanvas2" aria-hidden="true"></canvas>
-<div class="matrix-content">
-
-<section id="precios">
-  <p class="prompt"><b>C:\FEBO_DIGITAL&gt;</b> <span class="cmd">precios --acceso</span></p>
-
-  <p class="section-intro">Valores de referencia para consultorios y estudios de uno o pocos profesionales. El precio final se ajusta según el alcance real de cada proyecto.</p>
-  <ul class="from-prices">
-    <li><span>Recordatorios de turno por WhatsApp</span><b>desde USD 150</b></li>
-    <li><span>Agenda / turnero online</span><b>desde USD 400</b></li>
-    <li><span>Panel de gestión</span><b>desde USD 600</b></li>
-    <li><span>Planes mensuales con soporte</span><b>desde USD 50/mes</b></li>
-  </ul>
-  <p class="from-prices-note">Lista completa, planes combinados y proyectos a medida:</p>
-  <div class="pricing-gate" id="pricingGate">
-    <label class="pricing-gate-label" for="pricingPw">Contraseña</label>
-    <input class="pricing-gate-input" type="password" id="pricingPw" autocomplete="off">
-    <ul class="menu">
-      <li><button class="btn" type="button" id="pricingGateBtn">Ingresar</button></li>
-    </ul>
-    <p class="pricing-gate-error" id="pricingGateError">Contraseña incorrecta.</p>
-  </div>
-
-  <div id="pricingContent">
-    <p class="prompt"><b>C:\FEBO_DIGITAL&gt;</b> <span class="cmd">automatizaciones</span></p>
-    <div class="pricing-wrap">
-      <table class="pricing">
-        <thead><tr><th>Automatización</th><th>Implementación</th><th>Mensualidad</th></tr></thead>
-        <tbody>
-          <tr>
-            <td class="item">Recordatorios de turno por WhatsApp<small>Envío automático antes de cada turno, para reducir el ausentismo.</small></td>
-            <td class="num">USD 150–300</td>
-            <td class="num">USD 20–40</td>
-          </tr>
-          <tr>
-            <td class="item">Agenda / turnero online<small>El paciente reserva su turno directamente, sin llamar.</small></td>
-            <td class="num">USD 400–800</td>
-            <td class="num">USD 30–60</td>
-          </tr>
-          <tr>
-            <td class="item">Panel de gestión<small>Turnos, pacientes y facturación en un solo lugar.</small></td>
-            <td class="num">USD 600–1200</td>
-            <td class="num">USD 40–80</td>
-          </tr>
-          <tr>
-            <td class="item">Facturación / liquidación con obra social<small>Cálculo automático según las reglas de cada convenio.</small></td>
-            <td class="num">USD 500–1000+</td>
-            <td class="num">USD 40–70</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <p class="prompt"><b>C:\FEBO_DIGITAL&gt;</b> <span class="cmd">planes --combinados</span></p>
-    <div class="plans">
-      <div class="plan">
-        <p class="plan-name">BÁSICO</p>
-        <p class="plan-price">USD 50–70<small> /mes</small></p>
-        <ul class="plan-list">
-          <li>Recordatorios de turno por WhatsApp</li>
-          <li>Agenda / turnero online</li>
-        </ul>
-        <p class="plan-note">Implementación: USD 500–1000 (única vez)</p>
-      </div>
-      <div class="plan plan-pro">
-        <p class="plan-name">PRO</p>
-        <p class="plan-price">USD 90–120<small> /mes</small></p>
-        <ul class="plan-list">
-          <li>Recordatorios de turno por WhatsApp</li>
-          <li>Agenda / turnero online</li>
-          <li>Panel de gestión</li>
-        </ul>
-        <p class="plan-note">Implementación: USD 900–1800 (única vez)</p>
-      </div>
-      <div class="plan">
-        <p class="plan-name">A MEDIDA</p>
-        <p class="plan-price">A convenir</p>
-        <ul class="plan-list">
-          <li>Combinación de las anteriores</li>
-          <li>+ integraciones específicas del negocio</li>
-        </ul>
-        <p class="plan-note">Se cotiza según el alcance real</p>
-      </div>
-    </div>
-
-    <p class="prompt"><b>C:\FEBO_DIGITAL&gt;</b> <span class="cmd">proyectos --a-convenir</span></p>
-    <div class="custom-block">
-      <p>Proyectos más grandes o con reglas propias del negocio no entran en una tabla fija — se releva y se cotiza según el caso.</p>
-      <ul class="custom-list">
-        <li>Liquidación automática entre varios profesionales o socios</li>
-        <li>Integraciones con sistemas ya existentes (obra social, banco, ERP)</li>
-        <li>Apps o portales con lógica particular fuera del menú estándar</li>
-        <li>Migración de datos históricos (planillas anteriores, otros sistemas)</li>
-        <li>Soporte prioritario / SLA específico</li>
-      </ul>
-    </div>
-
-    <ul class="menu">
-      <li><a class="btn" href="https://wa.me/5493413622332?text=Hola%2C%20vi%20la%20p%C3%A1gina%20de%20Febo_Digital%20y%20quiero%20consultar%20por%20precios.">[1] WHATSAPP</a></li>
-      <li><a class="btn" href="mailto:AyCdigital2026@gmail.com?subject=Consulta%20por%20precios">[2] EMAIL</a></li>
-    </ul>
-  </div>
-</section>
-
-</div>
-</div>
 
 </main>
 
@@ -1300,7 +1168,7 @@ var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-moti
 (function(){
   // El contenido está siempre visible. La lluvia Matrix pasa una sola vez,
   // como decoración, la primera vez que cada bloque entra en pantalla.
-  var canvases = [document.getElementById('matrixCanvas1'), document.getElementById('matrixCanvas2')];
+  var canvases = [document.getElementById('matrixCanvas1')];
   var rainChars = 'アイウエオカキクケコサシスセソ0123456789#&%$';
   if (reduceMotion || !('IntersectionObserver' in window)) return;
 
@@ -1343,37 +1211,6 @@ var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-moti
   canvases.forEach(function(c){ if (c) io.observe(c.parentNode); });
 })();
 
-(function () {
-  var PASS = "1234";
-  var gate = document.getElementById("pricingGate");
-  var content = document.getElementById("pricingContent");
-  var input = document.getElementById("pricingPw");
-  var btn = document.getElementById("pricingGateBtn");
-  var err = document.getElementById("pricingGateError");
-  if (!gate || !content || !input || !btn) return;
-
-  function tryUnlock() {
-    if (input.value === PASS) {
-      gate.style.display = "none";
-      content.style.display = "block";
-      try { sessionStorage.setItem("acd_precios_ok", "1"); } catch (e) {}
-    } else {
-      err.classList.add("show");
-      input.value = "";
-      input.focus();
-    }
-  }
-
-  btn.addEventListener("click", tryUnlock);
-  input.addEventListener("keypress", function (e) { if (e.key === "Enter") tryUnlock(); });
-
-  try {
-    if (sessionStorage.getItem("acd_precios_ok") === "1") {
-      gate.style.display = "none";
-      content.style.display = "block";
-    }
-  } catch (e) {}
-})();
 </script>
 
 <script type="module">
