@@ -163,25 +163,6 @@ h1{
 }
 .btn:hover{background:var(--accent);color:var(--bg)}
 .btn:focus-visible{outline:2px solid var(--info);outline-offset:3px}
-#matrixBtn{
-  background:var(--accent);
-  color:var(--bg);
-  border-color:var(--accent);
-  font-weight:600;
-  font-size:1rem;
-  padding:.85em 1.75em;
-  letter-spacing:.02em;
-  width:100%;
-  justify-content:center;
-}
-#matrixBtn:hover{background:transparent;color:var(--accent)}
-@media (prefers-reduced-motion:no-preference){
-  #matrixBtn:not(.is-open){animation:matrixPulse 2.2s ease-in-out infinite}
-}
-@keyframes matrixPulse{
-  0%,100%{box-shadow:0 0 0 0 rgba(67,232,129,.55);transform:scale(1)}
-  50%{box-shadow:0 0 0 10px rgba(67,232,129,0);transform:scale(1.035)}
-}
 h2{
   font-size:1rem;
   font-weight:400;
@@ -333,12 +314,27 @@ footer{
 
 /* ── reveal Matrix (servicios/casos/proceso/contacto/precios) ── */
 .matrix-trigger{padding:1.25rem 0}
-.matrix-stage{position:relative;overflow:hidden;height:0;transition:height .3s ease}
-.matrix-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .15s;pointer-events:none}
+.matrix-stage{position:relative}
+.matrix-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .4s;pointer-events:none;z-index:2}
 .matrix-canvas.show{opacity:1}
-.matrix-content{opacity:0;transition:opacity .3s}
-.matrix-content.show{opacity:1}
 
+/* ── FAQ ── */
+.faq{border:1px solid var(--border);background:var(--border);display:grid;gap:1px;max-width:760px}
+.faq-item{background:var(--surface)}
+.faq-item summary{cursor:pointer;list-style:none;padding:1rem 1.25rem;color:var(--accent);display:flex;gap:.75rem}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::before{content:"[+]";color:var(--text-dim)}
+.faq-item[open] summary::before{content:"[-]"}
+.faq-item summary:hover{background:var(--surface-2)}
+.faq-item summary:focus-visible{outline:2px solid var(--info);outline-offset:-2px}
+.faq-item p{margin:0;padding:0 1.25rem 1.1rem 3.4rem;color:var(--text);font-size:.92rem}
+@media (max-width:600px){.faq-item p{padding-left:1.25rem}}
+/* ── PRECIOS "desde" (siempre visibles) ── */
+.from-prices{list-style:none;margin:0 0 1.25rem;padding:0;border:1px solid var(--border);background:var(--surface);max-width:560px}
+.from-prices li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 1.1rem;border-bottom:1px solid var(--border);font-size:.9rem}
+.from-prices li:last-child{border-bottom:none}
+.from-prices b{color:var(--accent);font-weight:400;white-space:nowrap}
+.from-prices-note{font-size:.8rem;color:var(--text-dim);margin:0 0 .75rem}
 /* ── PRECIOS (gateado) ── */
 .pricing-gate{border:1px solid var(--border);background:var(--surface);padding:1.75rem;max-width:380px}
 .pricing-gate-label{display:block;font-size:.72rem;color:var(--text-dim);letter-spacing:.05em;margin-bottom:.4rem}
@@ -446,13 +442,10 @@ table.pricing td.num{color:var(--accent);white-space:nowrap}
 
 <hr class="rule">
 
-<div class="matrix-trigger">
-  <button type="button" class="btn" id="matrixBtn">$ descifrar_info &gt;_</button>
-</div>
 
 <div class="matrix-stage" id="matrixStage1">
 <canvas class="matrix-canvas" id="matrixCanvas1" aria-hidden="true"></canvas>
-<div class="matrix-content" id="matrixContent1">
+<div class="matrix-content">
 
 <section>
   <p class="prompt"><b>C:\FEBO_DIGITAL&gt;</b> <span class="cmd">servicios</span></p>
@@ -552,6 +545,34 @@ table.pricing td.num{color:var(--accent);white-space:nowrap}
 <hr class="rule">
 
 <section>
+  <p class="prompt"><b>C:\FEBO_DIGITAL&gt;</b> <span class="cmd">faq --dudas-frecuentes</span></p>
+  <div class="faq">
+    <details class="faq-item">
+      <summary>¿De quién son los datos?</summary>
+      <p>Siempre del cliente. Los sistemas trabajan sobre las planillas o la base de datos del negocio, en cuentas a su nombre. Si algún día se deja de trabajar juntos, todo queda donde está.</p>
+    </details>
+    <details class="faq-item">
+      <summary>¿Qué pasa si un día no hay más soporte?</summary>
+      <p>Cada sistema se entrega documentado y con el código accesible para el cliente, de modo que otro desarrollador pueda continuarlo. No hay cajas negras ni dependencia cerrada.</p>
+    </details>
+    <details class="faq-item">
+      <summary>¿Hay que dejar de usar las planillas actuales?</summary>
+      <p>No. En la mayoría de los casos el sistema se conecta a las planillas que ya se usan (Google Sheets o Excel) y las lee o completa solo. Cambia el trabajo manual, no la herramienta de siempre.</p>
+    </details>
+    <details class="faq-item">
+      <summary>¿Cuánto tarda?</summary>
+      <p>Una automatización simple, entre 1 y 2 semanas. Un panel o una liquidación a medida, entre 3 y 6 semanas según el alcance. El plazo concreto se fija después del relevamiento.</p>
+    </details>
+    <details class="faq-item">
+      <summary>¿Quién hace el trabajo?</summary>
+      <p>Una sola persona de punta a punta: quien releva el proceso es quien construye el sistema y quien da el soporte después. Sin intermediarios ni cosas que se pierden en el traspaso.</p>
+    </details>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section>
   <p class="prompt"><b>C:\FEBO_DIGITAL&gt;</b> <span class="cmd">contactar</span></p>
   <div class="contact-block">
     <p class="section-intro" style="margin-bottom:1.5rem">¿Hay un proceso que se resuelve a mano, un Excel que se rompe todos los meses, o un sistema que no se comunica con otro? Cuéntenos cómo funciona hoy y evaluamos si se puede automatizar.</p>
@@ -618,11 +639,19 @@ table.pricing td.num{color:var(--accent);white-space:nowrap}
 
 <div class="matrix-stage" id="matrixStage2">
 <canvas class="matrix-canvas" id="matrixCanvas2" aria-hidden="true"></canvas>
-<div class="matrix-content" id="matrixContent2">
+<div class="matrix-content">
 
 <section id="precios">
   <p class="prompt"><b>C:\FEBO_DIGITAL&gt;</b> <span class="cmd">precios --acceso</span></p>
 
+  <p class="section-intro">Valores de referencia para consultorios y estudios de uno o pocos profesionales. El precio final se ajusta según el alcance real de cada proyecto.</p>
+  <ul class="from-prices">
+    <li><span>Recordatorios de turno por WhatsApp</span><b>desde USD 150</b></li>
+    <li><span>Agenda / turnero online</span><b>desde USD 400</b></li>
+    <li><span>Panel de gestión</span><b>desde USD 600</b></li>
+    <li><span>Planes mensuales con soporte</span><b>desde USD 50/mes</b></li>
+  </ul>
+  <p class="from-prices-note">Lista completa, planes combinados y proyectos a medida:</p>
   <div class="pricing-gate" id="pricingGate">
     <label class="pricing-gate-label" for="pricingPw">Contraseña</label>
     <input class="pricing-gate-input" type="password" id="pricingPw" autocomplete="off">
@@ -633,8 +662,6 @@ table.pricing td.num{color:var(--accent);white-space:nowrap}
   </div>
 
   <div id="pricingContent">
-    <p class="section-intro">Valores de referencia para consultorios y estudios de uno o pocos profesionales. Se ajustan según el alcance real de cada proyecto.</p>
-
     <p class="prompt"><b>C:\FEBO_DIGITAL&gt;</b> <span class="cmd">automatizaciones</span></p>
     <div class="pricing-wrap">
       <table class="pricing">
@@ -1271,79 +1298,49 @@ var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-moti
 })();
 
 (function(){
-  var btn = document.getElementById('matrixBtn');
-  if (!btn) return;
-  var regions = [
-    { stage: document.getElementById('matrixStage1'), canvas: document.getElementById('matrixCanvas1'), content: document.getElementById('matrixContent1') },
-    { stage: document.getElementById('matrixStage2'), canvas: document.getElementById('matrixCanvas2'), content: document.getElementById('matrixContent2') }
-  ];
-  var isOpen = false;
+  // El contenido está siempre visible. La lluvia Matrix pasa una sola vez,
+  // como decoración, la primera vez que cada bloque entra en pantalla.
+  var canvases = [document.getElementById('matrixCanvas1'), document.getElementById('matrixCanvas2')];
   var rainChars = 'アイウエオカキクケコサシスセソ0123456789#&%$';
+  if (reduceMotion || !('IntersectionObserver' in window)) return;
 
-  function playRain(r, durationMs, onDone){
-    var w = r.stage.clientWidth;
-    var h = r.content.scrollHeight;
-    if (!w || !h || reduceMotion){ onDone(); return; }
-    r.canvas.width = w; r.canvas.height = h;
-    r.canvas.classList.add('show');
-    var ctx = r.canvas.getContext('2d');
+  function playRain(canvas, durationMs){
+    var w = canvas.clientWidth, h = Math.min(canvas.clientHeight, window.innerHeight);
+    if (!w || !h) return;
+    canvas.width = w; canvas.height = canvas.clientHeight;
+    canvas.classList.add('show');
+    var ctx = canvas.getContext('2d');
     var fontSize = 14;
-    var cols = Math.max(1, Math.floor(w / fontSize));
-    var drops = new Array(cols).fill(0);
+    var drops = new Array(Math.max(1, Math.floor(w / fontSize))).fill(0);
     var start = Date.now();
-    var lastTick = 0;
     function frame(){
-      ctx.fillStyle = 'rgba(6,9,7,0.22)';
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#43e881';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(67,232,129,.55)';
       ctx.font = fontSize + 'px monospace';
       for (var i = 0; i < drops.length; i++){
-        var ch = rainChars[Math.floor(Math.random() * rainChars.length)];
-        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
-        if (drops[i] * fontSize > h && Math.random() > 0.975) drops[i] = 0;
-        drops[i]++;
+        for (var k = 0; k < 6; k++){
+          var ch = rainChars[Math.floor(Math.random() * rainChars.length)];
+          ctx.globalAlpha = (6 - k) / 6;
+          ctx.fillText(ch, i * fontSize, (drops[i] - k) * fontSize);
+        }
+        if (drops[i] * fontSize > h && Math.random() > 0.9) drops[i] = 0;
+        drops[i] += 1 + (i % 3);
       }
-      var elapsed = Date.now() - start;
-      if (elapsed - lastTick > 180){ playTick(); lastTick = elapsed; }
-      if (elapsed < durationMs){
-        requestAnimationFrame(frame);
-      } else {
-        r.canvas.classList.remove('show');
-        onDone();
-      }
+      ctx.globalAlpha = 1;
+      if (Date.now() - start < durationMs) requestAnimationFrame(frame);
+      else { canvas.classList.remove('show'); }
     }
     requestAnimationFrame(frame);
   }
 
-  function openRegion(r){
-    if (!r.stage) return;
-    r.stage.style.height = r.content.scrollHeight + 'px';
-    playRain(r, 650, function(){
-      r.content.classList.add('show');
-      r.stage.style.height = 'auto';
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      playRain(e.target.querySelector('.matrix-canvas'), 900);
     });
-  }
-
-  function closeRegion(r){
-    if (!r.stage) return;
-    r.stage.style.height = r.content.scrollHeight + 'px';
-    requestAnimationFrame(function(){ r.stage.style.height = '0px'; });
-    r.content.classList.remove('show');
-  }
-
-  btn.addEventListener('click', function(){
-    if (isOpen){
-      regions.forEach(closeRegion);
-      isOpen = false;
-      btn.textContent = '$ descifrar_info >_';
-      btn.classList.remove('is-open');
-    } else {
-      isOpen = true;
-      btn.textContent = '$ ocultar_info >_';
-      btn.classList.add('is-open');
-      regions.forEach(function(r){ openRegion(r); });
-    }
-  });
+  }, { threshold: 0.15 });
+  canvases.forEach(function(c){ if (c) io.observe(c.parentNode); });
 })();
 
 (function () {
